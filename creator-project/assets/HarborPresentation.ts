@@ -1,0 +1,97 @@
+import {box,fittedText,text,uiFont} from './Illustration';
+
+type C=CanvasRenderingContext2D;
+
+const cocoa='#624639';
+export function paperIcon(c:C,id:number,x:number,y:number,width:number){
+ c.save();c.translate(x,y);c.scale(width/40,width/40);
+ const detail=(path:string,fill='',stroke=cocoa,weight=1.9)=>{
+  const p=new Path2D(path);if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.lineCap='round';c.lineJoin='round';c.strokeStyle=stroke;c.lineWidth=weight;c.stroke(p)}
+ };
+ if(id===26||id===27){
+  box(c,-16,-14,32,30,9,'#c2a88d');box(c,-16,-16,32,30,9,'#fff7ec',cocoa,1.55);
+ }
+ if(id===26){
+  detail('M-9 -4 L-5 -4 L1 -9 Q2 -10 2 -8 L2 7 Q2 9 0 7 L-5 3 L-9 3 Z','#eba882');
+  detail('M5 -5 Q10 -1 5 4 M9 -8 Q17 -1 9 7','','#987263',1.65);
+ }else if(id===27){
+  box(c,-6.5,-8,4.5,14,1.8,'#90796b',cocoa,1.2);box(c,2,-8,4.5,14,1.8,'#90796b',cocoa,1.2);
+ }else if(id===28){
+  detail('M-6 -2 L-6 -6 C-6 -14 6 -14 6 -6 L6 -2','','#876653',2.7);
+  box(c,-10,-3,20,15,3,'#e7cda1',cocoa,1.7);detail('M0 2 v4','',cocoa,2);
+ }else if(id===29){
+  detail('M-15 -9 Q-7 -13 0 -8 Q6 -12 14 -10 L14 10 Q6 8 0 12 Q-7 8 -15 10 Z','#a5c5b7');
+  detail('M-12 -11 Q-5 -13 0 -8 Q6 -13 11 -12 L11 7 Q5 7 0 10 Q-6 6 -12 8 Z','#fff1cf',cocoa,1.3);
+  detail('M0 -7 v16 M3 -4 l6 -2 M-9 -5 l6 1','','#b5906c',1.2);
+ }else if(id===30){detail('M-11 0 l7 8 15 -17','','#5a8068',3.2)}
+ else{detail('M-13 -7 L12 -9 L14 7 L-11 10 Z','#fff1d4');detail('M-12 -6 L0 1 L11 -8','','#b77765',1.5)}
+ c.restore();
+}
+
+export function roomTip(c:C,message:string){
+ c.save();c.font='600 13px '+uiFont;
+ const lines:string[]=[];
+ let current='';
+ for(const word of message.trim().split(/\s+/)){
+  const candidate=current?current+' '+word:word;
+  if(current&&c.measureText(candidate).width>382){lines.push(current);current=word}
+  else current=candidate;
+ }
+ if(current)lines.push(current);
+ if(!lines.length){c.restore();return}
+ const spacing=Math.min(15,32/lines.length);
+ lines.forEach((s,i)=>fittedText(c,s,210,737+(i-(lines.length-1)/2)*spacing,Math.min(13,spacing),382,'#644435',600));
+ c.restore();
+}
+
+export function guideHand(c:C,x:number,y:number,time:number,mirror=false){
+ c.save();c.translate(x,y+Math.sin(time*5)*2);c.scale(mirror?-1:1,1);c.rotate(-.31);
+ const hand=new Path2D('M 0 1 C -2 -3 -6 -3 -6 1 L -6 14 L -10 10 Q -14 7 -16 11 Q -17 13 -14 17 L -6 28 Q -3 32 4 32 L 9 32 Q 15 31 16 25 L 18 17 Q 19 12 16 11 Q 14 10 12 13 Q 12 7 9 7 Q 7 7 6 10 Q 6 5 3 5 Q 1 5 0 8 Z');
+ c.fillStyle='#fff6db';c.strokeStyle='#78583d';c.lineJoin='round';c.lineWidth=1.7;c.shadowColor='#56351e55';c.shadowOffsetY=2;c.fill(hand);c.shadowOffsetY=0;c.stroke(hand);
+ box(c,-6,29,19,7,2,'#72a79b','#5e6d55');c.restore();
+}
+
+export function confetti(c:C,age:number){
+ const colors=['#f4c453','#e08762','#82c3a7','#fff1c9','#76aab6'];
+ c.save();
+ for(let i=0;i<66;i++){
+  const dir=i%2?1:-1,v=age*(1+(i%7)*.038),x=(dir===1?4:416)+dir*(55+(i*71)%350)*v;
+  const y=570-(370+(i*43)%460)*v+410*v*v;
+  c.save();c.translate(x,y);c.rotate(i+v*(3+i%5));c.fillStyle=colors[i%5];c.fillRect(-2,-3,4+(i%3),7);c.restore();
+ }
+ c.restore();
+}
+
+function emblem(c:C,x:number,y:number,r:number){
+ c.save();c.translate(x,y);c.shadowColor='#6c482547';c.shadowOffsetY=3;
+ c.beginPath();c.arc(0,0,r,0,7);c.fillStyle='#d4943e';c.fill();c.shadowOffsetY=0;c.strokeStyle='#8c612d';c.lineWidth=1.5;c.stroke();
+ c.beginPath();c.arc(-1,-2,r*.82,0,7);c.fillStyle='#f7ce6c';c.fill();c.strokeStyle='#ffe7a2';c.lineWidth=2;c.stroke();
+ c.strokeStyle='#97703c';c.lineWidth=Math.max(1,r*.09);c.lineCap='round';c.beginPath();c.moveTo(-r*.46,r*.16);c.quadraticCurveTo(-r*.25,-r*.12,0,r*.09);c.quadraticCurveTo(r*.23,r*.29,r*.43,-r*.05);c.stroke();
+ c.beginPath();c.arc(r*.15,-r*.26,r*.12,0,7);c.fillStyle='#a67d38';c.fill();c.restore();
+}
+
+export function homeDesk(c:C,scene:HTMLCanvasElement,postage:number,completed:number,recommended:number,title:string){
+ c.fillStyle='#f8edda';c.fillRect(0,0,420,840);
+ const sw=scene.width,sh=scene.height;c.drawImage(scene,0,sh*105/840,sw,sh*609/840,0,0,420,585);
+ box(c,14,18,150,36,18,'#fff0cc','#96774e',1.4);emblem(c,35,36,12);
+ fittedText(c,postage+(postage===1?' stamp':' stamps'),57,36,15,98,'#775635',700,'left');
+ box(c,291,18,115,36,18,'#fff0cc','#96774e',1.4);text(c,'Rooms',348,36,14,'#655a3c',700);
+ box(c,18,532,384,250,20,'#bea48b');box(c,18,527,384,250,20,'#fff8e9','#94755c',1.7);
+ text(c,'Cat Room Album',210,565,30,'#684a39',800,'center','Georgia');box(c,77,590,266,1,0,'#d4bda1');
+ const nextStop='Room '+String(recommended).padStart(2,'0')+' · '+title;
+ fittedText(c,completed===10?'All ten rooms complete!':nextStop,210,616,18,343,'#6b6248',700);
+ box(c,63,656,294,51,14,'#3c665b');box(c,63,652,294,50,14,'#5a8d77','#507763',1.4);
+ fittedText(c,completed===10?'Visit '+title:'Open room',210,677,19,267,'#fff4dc',750);
+ if(completed){box(c,123,721,174,33,12,'#f1dfb8','#bda17b');text(c,'Replay first room',210,737,14,'#7e6141')}
+}
+
+export function awardCard(c:C,count:number,finalPort=false){
+ box(c,42,264,336,305,18,'#8d6547');box(c,42,259,336,304,18,'#fff0cf','#b48b5e',2);
+ box(c,67,280,286,4,2,'#80a58e');
+ fittedText(c,finalPort?'The album is complete!':'Room complete!',210,312,26,296,'#484b37',800);
+ text(c,'All '+count+' items sorted.',210,335,14,'#79735a',500);
+ emblem(c,210,379,33);text(c,'+20 stamps',210,429,20,'#845b32',750);
+ box(c,83,463,254,47,13,'#476f61');text(c,'Collect stamps',210,486,18,'#fff4d9',750);
+
+}
