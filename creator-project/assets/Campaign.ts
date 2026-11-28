@@ -47,13 +47,12 @@ function atlas(index:number):Promise<CanvasImageSource>{
 function makeDefinition(rules:RoomRules):RoomDefinition {
  const {id,stacks,quotas,queues,pairs,gates,leads}=rules;
  const catalog=catCatalog[id],anchors=catPositions[id],ordinal=quotas.map(()=>0);
- let nextAnchor=0;
  const graphics:number[]=[],group:number[]=[],items:Item[]=[];
  const artworkOrder=new Map(rules.paintOrder.map((id,rank)=>[id,rank]));
  stacks.forEach(([cat,parent,under],id)=>{
-   const icons=catalog.icons[cat],graphic=icons[ordinal[cat]++%icons.length];
+   const icons=catalog.icons[cat],graphic=icons[ordinal[cat]++];
    graphics.push(graphic);
-   const slot=parent===null?nextAnchor++:group[parent];
+   const slot=rules.anchors[id];
    group.push(slot);
    const [u,v]=anchors[slot],depth=parent===null?0:items[parent].depth+1;
    const footY=stageTop+v*stageHeight;

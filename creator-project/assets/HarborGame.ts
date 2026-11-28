@@ -251,9 +251,18 @@ export class HarborGame extends Component {
    if(moves.length>1)this.busyUntil=lastEnd;
  }
  private slotX(i:number){return 54+i*slotSpacing}
+ private orderPieces(cat:number):Item[]{
+  if(cat<0||this.round.counts[cat]===this.targets[cat])return [];
+  const pieces=this.pieces.filter(piece=>piece.cat===cat&&this.round.remaining.has(piece.id));
+  const lead=this.round.leads[cat];
+  if(this.round.leadPending(cat)){
+   return pieces.filter(piece=>piece.id===lead);
+  }
+  return pieces;
+ }
  private orderSamples(){
   if(this.trayView.length||this.flights.some(f=>f.move.lane<0))return [];
-  const groups=this.shown.map(cat=>this.pieces.filter(p=>p.cat===cat&&this.round.remaining.has(p.id)));
+  const groups=this.shown.map(cat=>this.orderPieces(cat));
   const names=new Set<string>(),ids:number[]=[];
   for(let i=0;i<Math.max(groups[0].length,groups[1].length);i++){
    for(const group of groups){
@@ -388,7 +397,7 @@ export class HarborGame extends Component {
    this.tex.uploadData(this.screen);return;
   }
   this.camera.begin(c);c.drawImage(this.room,0,0,W,H);
-  const tutorial=this.level===1&&this.round.counts[0]<4;
+  const tutorial=this.level===1&&this.round.counts[0]<this.targets[0];
   const hint=(tutorial||this.idle>5)&&!this.pressed&&!this.flights.length&&this.mode==='play'
    ?this.pieces.find(it=>this.round.remaining.has(it.id)&&!this.round.blocked(it.id)&&(tutorial?it.cat===0:this.round.accepts(it.id))):null;
   for(const it of this.order)this.drawRoomPiece(it,hint?.id);
@@ -408,10 +417,9 @@ export class HarborGame extends Component {
   albumHeader(c,this.definition.title,this.sceneColor,!this.sound);
   for(let lane=0;lane<2;lane++){
    const cat=this.shown[lane],age=this.time-this.laneImpact[lane];
-   const lead=this.round.leads[cat];
-   const sample=lead!==undefined&&this.numbers[cat]===0?this.pieces[lead]:this.pieces.find(p=>p.cat===cat);
+   const sample=this.orderPieces(cat)[0];
    orderSlip(c,lane,this.labels[cat]||'',this.numbers[cat]||0,this.targets[cat]||0,
-    cat<0||this.seals.some(s=>s.lane===lane),impact(age),
+    cat<0||this.round.counts[cat]===this.targets[cat]||this.seals.some(s=>s.lane===lane),impact(age),
     (x,y,width)=>{if(sample)this.sticker(sample.id,x,y,width);});
    basketGlints(c,this.laneX(lane),83,age,lane);
   }
